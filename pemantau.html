@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pemantau Suara (MQTT)</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            margin: 20px;
+        }
+
+        .besar {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        button {
+            font-size: 1.1rem;
+            padding: 10px 18px;
+            margin: 6px;
+        }
+
+        #status {
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Pemantau Kejadian Suara (MQTT)</h1>
+    <p id="status">Menghubungkan ke broker...</p>
+    <p>Jumlah kejadian<br><span class="besar" id="jumlah">0</span></p>
+    <p>Suara terakhir<br><b id="suara">-</b></p>
+    <hr>
+    <h3>Kendali LED (ESP32)</h3>
+    <button onclick="kirim('STAR')">Tampilkan Bintang</button>
+    <button onclick="kirim('OFF')">Matikan</button>
+    <script>
+        // Ganti <nim> agar SAMA dengan topic di kode ESP32
+        const TOPIC_SUARA = "polibatam/if316/3312501065/suara"; // diterima dari ESP32
+        const TOPIC_LED = "polibatam/if316/3312501065/led"; // dikirim ke ESP32
+        // Browser menyambung ke broker lewat WebSocket (port 8884)
+        const client = mqtt.connect("ws://192.168.1.10:9001", {
+            username: "user1",
+            password: "iot10"
+        });
+
+        client.on("message", (topic, payload) => {
+            const data = JSON.parse(payload.toString()); // {"suara":true,"jumlah":N}
+            document.getElementById("jumlah").textContent = data.jumlah;
+            document.getElementById("suara").textContent = data.suara ? "Ada" : "Tidak";
+        });
+        function kirim(perintah) {
+            client.publish(TOPIC_LED, perintah); // PUBLISH perintah ke ESP32
+        }
+    </script>
+</body>
+
+</html>
